@@ -2,8 +2,8 @@ import json
 import time
 import requests
 
-INPUT_FILE = "./data/steam_apps.json"
-OUTPUT_FILE = "./data/steam_games.json"
+INPUT_FILE = "../data/steam_apps.json"
+OUTPUT_FILE = "../data/steam_games.json"
 
 REQUEST_DELAY = 1
 MAX_GAMES = 100

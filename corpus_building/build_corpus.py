@@ -1,7 +1,7 @@
 import json
 
-INPUT_FILE = "./data/unified_games.json"
-OUTPUT_FILE = "./data/corpus.json"
+INPUT_FILE = "../data/unified_games.json"
+OUTPUT_FILE = "../data/corpus.json"
 
 
 def safe_join(values):

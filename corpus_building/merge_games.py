@@ -3,9 +3,9 @@ import re
 from rapidfuzz import fuzz
 
 
-IGDB_FILE = "./data/igdb_games.json"
-STEAM_FILE = "./data/steam_games.json"
-OUTPUT_FILE = "./data/unified_games.json"
+IGDB_FILE = "../data/igdb_games.json"
+STEAM_FILE = "../data/steam_games.json"
+OUTPUT_FILE = "../data/unified_games.json"
 
 FUZZY_MATCH_THRESHOLD = 95
 
