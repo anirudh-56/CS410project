@@ -4,66 +4,20 @@ Project Title: Video Game Recommendation System
 
 Team Members: Drew Bloomquist (bloomqu2), Jaibilin Jain (jjain), Anirudh Yallapragada (ayall2)
 
-Project Coordinator: Drew Bloomquist (bloomqu2)
-
-Project Description:
-
-What is the new tool or new function that you'd like to develop?
-We’re developing a video game recommendation tool based on keyword inputs. Given a user’s description, our tool will return a list of matching video games ranked from most relevant to least.
-
-Why do we need it? What pain point does it address?
-The main goal is to encourage and aid in game discovery. A large plethora of video games exist within multiple platforms like Steam, Nintendo Store, PlayStation Store, etc. However, finding the right game to play can prove difficult when users may not have a specific title or genre in mind that matches the filters many online stores already have.
-
-How is this different from the existing tools or functions supported by the existing tools?
-Our tool utilizes text information retrieval. Compared to current online platforms like Steam and the Nintendo Store that recommend games based on purchase history, popularity, or by genre, our tool recommends based on the similarity between a user’s textual request and textual content associated with a game (from descriptions, walkthroughs, articles, etc.).
-
-How do you plan to build your tool (a high level idea would be sufficient)
-We will build a hybrid video‑game recommendation system that combines data from both the RAWG and IGDB APIs. RAWG provides rich natural‑language descriptions, user tags, and popularity metrics, while IGDB offers structured metadata such as genres, themes, keywords, platforms, and release dates. After collecting data from both APIs, we will merge them into a unified dataset by matching games using titles, release years, and developer/publisher information.
-
-Once unified, we will preprocess the text fields and build two retrieval components: a BM25 index for keyword‑based lexical search and a semantic embedding index using SentenceTransformer models stored in FAISS. We will also compute metadata‑based scores using IGDB’s structured fields. The final recommender will combine BM25 scores, semantic similarity, and metadata relevance into a weighted hybrid ranking.
-
-From there, we will create a simple front end to enter and present the recommendations connected to our backend database.
-
-How do you plan to evaluate your tool (i.e., to show that your tool really works)?
-We will evaluate the tool using both quantitative and qualitative methods. Quantitatively, we will measure Precision@K and Recall@K using IGDB’s “similar games” lists as ground truth. We will also compare the hybrid system against BM25 baselines to demonstrate improvement. Qualitatively, we will manually test our app and recommendations through various genres and see if these recommendations make sense. E.g., review articles and reviews about the game and compare it to the text input to verify if the recommendation makes sense.
-
-How do you plan to divide the work among your team members? (A tentative plan would be sufficient.)
 Drew Bloomquist: Data Acquisition & Unification Responsible for fetching RAWG and IGDB data, matching games across APIs, cleaning fields, and producing the unified dataset used by the recommender.
 
 Anirudh Yallapragada: Retrieval & Ranking Pipeline Builds the BM25 index, embedding model + FAISS index, metadata scoring functions, and the final hybrid ranking logic.
 
 Jaibilin Jain: Backend & Frontend Application Connects the recommender to the frontend and builds the user interface for keyword input and displaying recommendations.#project #proposal #video-games #information-retrieval #tf-idf #BM25
 
-Project Title: Video Game Recommendation System
+(1) Progress made thus far
+Created scripts to pull game data from IGDB and Steam. Also created a script to merge records from both sources based on a similarity mathing on the name. After merging the sources, we have a script to build the corpus to be used by the recommender system. 
 
-Team Members: Drew Bloomquist (bloomqu2), Jaibilin Jain (jjain), Anirudh Yallapragada (ayall2)
+(2) Remaining tasks
+Continue to incrementally add to the corpus. 
+Create the retreival and ranking pipeline. 
+Create the front end. 
+Additionally, it'd be nice to have this all work with an installation file to avoid any issues for software graders. 
 
-Project Coordinator: Drew Bloomquist (bloomqu2)
-
-Project Description:
-
-What is the new tool or new function that you'd like to develop?
-We’re developing a video game recommendation tool based on keyword inputs. Given a user’s description, our tool will return a list of matching video games ranked from most relevant to least.
-
-Why do we need it? What pain point does it address?
-The main goal is to encourage and aid in game discovery. A large plethora of video games exist within multiple platforms like Steam, Nintendo Store, PlayStation Store, etc. However, finding the right game to play can prove difficult when users may not have a specific title or genre in mind that matches the filters many online stores already have.
-
-How is this different from the existing tools or functions supported by the existing tools?
-Our tool utilizes text information retrieval. Compared to current online platforms like Steam and the Nintendo Store that recommend games based on purchase history, popularity, or by genre, our tool recommends based on the similarity between a user’s textual request and textual content associated with a game (from descriptions, walkthroughs, articles, etc.).
-
-How do you plan to build your tool (a high level idea would be sufficient)
-We will build a hybrid video‑game recommendation system that combines data from both the RAWG and IGDB APIs. RAWG provides rich natural‑language descriptions, user tags, and popularity metrics, while IGDB offers structured metadata such as genres, themes, keywords, platforms, and release dates. After collecting data from both APIs, we will merge them into a unified dataset by matching games using titles, release years, and developer/publisher information.
-
-Once unified, we will preprocess the text fields and build two retrieval components: a BM25 index for keyword‑based lexical search and a semantic embedding index using SentenceTransformer models stored in FAISS. We will also compute metadata‑based scores using IGDB’s structured fields. The final recommender will combine BM25 scores, semantic similarity, and metadata relevance into a weighted hybrid ranking.
-
-From there, we will create a simple front end to enter and present the recommendations connected to our backend database.
-
-How do you plan to evaluate your tool (i.e., to show that your tool really works)?
-We will evaluate the tool using both quantitative and qualitative methods. Quantitatively, we will measure Precision@K and Recall@K using IGDB’s “similar games” lists as ground truth. We will also compare the hybrid system against BM25 baselines to demonstrate improvement. Qualitatively, we will manually test our app and recommendations through various genres and see if these recommendations make sense. E.g., review articles and reviews about the game and compare it to the text input to verify if the recommendation makes sense.
-
-How do you plan to divide the work among your team members? (A tentative plan would be sufficient.)
-Drew Bloomquist: Data Acquisition & Unification Responsible for fetching RAWG and IGDB data, matching games across APIs, cleaning fields, and producing the unified dataset used by the recommender.
-
-Anirudh Yallapragada: Retrieval & Ranking Pipeline Builds the BM25 index, embedding model + FAISS index, metadata scoring functions, and the final hybrid ranking logic.
-
-Jaibilin Jain: Backend & Frontend Application Connects the recommender to the frontend and builds the user interface for keyword input and displaying recommendations.
+(3) Any challenges/issues being faced.  
+RAWG API is not available. Research online shows that this is a regular issue, so it's unwise to rely on it. Additionally, Steam cuts off API usage with a 429 response if it's used too much. As such, we are creating are incrementally adding to our corpus.
