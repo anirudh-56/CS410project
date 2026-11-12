@@ -7,12 +7,11 @@ from dotenv import load_dotenv
 
 load_dotenv()
 STEAM_API_KEY = os.getenv("STEAM_API_KEY")
-print(STEAM_API_KEY)
 
 OUTPUT_FILE = "../data/steam_apps.json"
 
-MAX_RESULTS = 50000
-REQUEST_DELAY = 0.25
+MAX_RESULTS = 100000
+REQUEST_DELAY = 0.5
 
 URL = (
     "https://api.steampowered.com/"

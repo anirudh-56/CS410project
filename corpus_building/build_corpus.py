@@ -5,89 +5,93 @@ OUTPUT_FILE = "../data/corpus.json"
 
 
 def safe_join(values):
-    """
-    Join a list into a single string.
-    """
+
     if not values:
         return ""
 
-    return " ".join(str(v) for v in values)
+    return " ".join(
+        str(v)
+        for v in values
+    )
 
 
 def build_document(game):
-    """
-    Build a rich text representation of a game.
-    This document will be used for BOTH:
-      - BM25
-      - Embedding generation
-    """
 
     sections = []
 
-    # Title
-    sections.append(f"Title: {game['title']}")
+    sections.append(
+        f"Title: {game['title']}"
+    )
 
-    # Description
     if game.get("description"):
+
         sections.append(
-            f"Description: {game['description']}"
+            f"Description: "
+            f"{game['description']}"
         )
 
-    # Genres
     if game.get("genres"):
+
         sections.append(
-            f"Genres: {safe_join(game['genres'])}"
+            f"Genres: "
+            f"{safe_join(game['genres'])}"
         )
 
-    # Themes
     if game.get("themes"):
+
         sections.append(
-            f"Themes: {safe_join(game['themes'])}"
+            f"Themes: "
+            f"{safe_join(game['themes'])}"
         )
 
-    # Keywords
     if game.get("keywords"):
+
         sections.append(
-            f"Keywords: {safe_join(game['keywords'])}"
+            f"Keywords: "
+            f"{safe_join(game['keywords'])}"
         )
 
-    # Game modes
     if game.get("game_modes"):
+
         sections.append(
             f"Game Modes: "
             f"{safe_join(game['game_modes'])}"
         )
 
-    # Player perspective
-    if game.get("player_perspectives"):
+    if game.get(
+        "player_perspectives"
+    ):
+
         sections.append(
             f"Player Perspectives: "
             f"{safe_join(game['player_perspectives'])}"
         )
 
-    # Steam categories
-    if game.get("steam_categories"):
-        sections.append(
-            f"Steam Categories: "
-            f"{safe_join(game['steam_categories'])}"
-        )
-
-    # Platforms
     if game.get("platforms"):
+
         sections.append(
             f"Platforms: "
             f"{safe_join(game['platforms'])}"
         )
 
-    # Developers
+    if game.get(
+        "steam_categories"
+    ):
+
+        sections.append(
+            f"Steam Categories: "
+            f"{safe_join(game['steam_categories'])}"
+        )
+
     if game.get("developers"):
+
         sections.append(
             f"Developers: "
             f"{safe_join(game['developers'])}"
         )
 
-    # Publishers
     if game.get("publishers"):
+
         sections.append(
             f"Publishers: "
             f"{safe_join(game['publishers'])}"
@@ -96,102 +100,107 @@ def build_document(game):
     return "\n".join(sections)
 
 
-def main():
+with open(
+    INPUT_FILE,
+    encoding="utf-8",
+) as f:
 
-    with open(
-        INPUT_FILE,
-        encoding="utf-8"
-    ) as f:
+    games = json.load(f)
 
-        games = json.load(f)
 
-    corpus = []
+corpus = []
 
-    for doc_id, game in enumerate(games):
+for idx, game in enumerate(games):
 
-        corpus.append(
-            {
-                "doc_id": doc_id,
+    corpus.append({
 
-                "igdb_id":
-                    game.get("igdb_id"),
+        "doc_id": idx,
 
-                "steam_appid":
-                    game.get("steam_appid"),
+        "source":
+            game.get(
+                "source",
+                "unknown"
+            ),
 
-                "title":
-                    game.get("title"),
+        "title":
+            game["title"],
 
-                "text":
-                    build_document(game),
+        "text":
+            build_document(
+                game
+            ),
 
-                "metadata": {
+        "metadata": {
 
-                    "genres":
-                        game.get("genres", []),
+            "source":
+                game.get(
+                    "source"
+                ),
 
-                    "themes":
-                        game.get("themes", []),
+            "genres":
+                game.get(
+                    "genres",
+                    []
+                ),
 
-                    "keywords":
-                        game.get("keywords", []),
+            "themes":
+                game.get(
+                    "themes",
+                    []
+                ),
 
-                    "game_modes":
-                        game.get(
-                            "game_modes",
-                            []
-                        ),
+            "keywords":
+                game.get(
+                    "keywords",
+                    []
+                ),
 
-                    "player_perspectives":
-                        game.get(
-                            "player_perspectives",
-                            []
-                        ),
+            "game_modes":
+                game.get(
+                    "game_modes",
+                    []
+                ),
 
-                    "platforms":
-                        game.get(
-                            "platforms",
-                            []
-                        ),
+            "platforms":
+                game.get(
+                    "platforms",
+                    []
+                ),
 
-                    "developers":
-                        game.get(
-                            "developers",
-                            []
-                        ),
+            "developers":
+                game.get(
+                    "developers",
+                    []
+                ),
 
-                    "publishers":
-                        game.get(
-                            "publishers",
-                            []
-                        ),
+            "publishers":
+                game.get(
+                    "publishers",
+                    []
+                ),
 
-                    "rating":
-                        game.get(
-                            "igdb_rating"
-                        ),
-                },
-            }
-        )
+            "rating":
+                game.get(
+                    "rating"
+                ),
+        },
+    })
 
-    with open(
-        OUTPUT_FILE,
-        "w",
-        encoding="utf-8",
-    ) as f:
 
-        json.dump(
-            corpus,
-            f,
-            ensure_ascii=False,
-            indent=2,
-        )
+with open(
+    OUTPUT_FILE,
+    "w",
+    encoding="utf-8",
+) as f:
 
-    print(
-        f"Built corpus with "
-        f"{len(corpus):,} documents"
+    json.dump(
+        corpus,
+        f,
+        ensure_ascii=False,
+        indent=2,
     )
 
-
-if __name__ == "__main__":
-    main()
+print(
+    f"Built corpus with "
+    f"{len(corpus):,} documents"
+)

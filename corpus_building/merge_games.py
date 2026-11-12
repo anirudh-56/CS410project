@@ -2,19 +2,14 @@ import json
 import re
 from rapidfuzz import fuzz
 
-
 IGDB_FILE = "../data/igdb_games.json"
 STEAM_FILE = "../data/steam_games.json"
 OUTPUT_FILE = "../data/unified_games.json"
 
-FUZZY_MATCH_THRESHOLD = 95
+HIGH_CONFIDENCE_THRESHOLD = 97
 
 
 def normalize_title(title: str) -> str:
-    """
-    Normalize a title for matching.
-    """
-
     title = title.lower()
 
     title = re.sub(
@@ -26,67 +21,7 @@ def normalize_title(title: str) -> str:
     return " ".join(title.split())
 
 
-def build_steam_lookup(steam_games):
-    """
-    Exact lookup by normalized title.
-    """
-
-    lookup = {}
-
-    for game in steam_games:
-
-        title = game.get("name")
-
-        if not title:
-            continue
-
-        lookup[normalize_title(title)] = game
-
-    return lookup
-
-
-def find_steam_match(igdb_title, steam_lookup):
-
-    normalized = normalize_title(igdb_title)
-
-    # Exact match first
-    if normalized in steam_lookup:
-        return steam_lookup[normalized]
-
-    # Fuzzy fallback
-    best_match = None
-    best_score = 0
-
-    for steam_title, steam_game in steam_lookup.items():
-
-        score = fuzz.token_sort_ratio(
-            normalized,
-            steam_title,
-        )
-
-        if score > best_score:
-            best_score = score
-            best_match = steam_game
-
-    if best_score >= FUZZY_MATCH_THRESHOLD:
-        return best_match
-
-    return None
-
-
 def extract_names(items):
-    """
-    Converts:
-
-    [
-      {"id":1, "name":"RPG"},
-      {"id":2, "name":"Action"}
-    ]
-
-    to
-
-    ["RPG", "Action"]
-    """
 
     if not items:
         return []
@@ -105,48 +40,73 @@ with open(STEAM_FILE, encoding="utf-8") as f:
     steam_games = json.load(f)
 
 
-steam_lookup = build_steam_lookup(steam_games)
+steam_lookup = {}
 
-merged_games = []
+for steam in steam_games:
 
-matched = 0
-
-for igdb in igdb_games:
-
-    title = igdb.get("name")
+    title = steam.get("name")
 
     if not title:
         continue
 
-    steam = find_steam_match(
-        title,
-        steam_lookup,
-    )
+    steam_lookup[
+        normalize_title(title)
+    ] = steam
 
-    if steam:
-        matched += 1
 
-    # Prefer Steam description
-    description = ""
+matched_steam_ids = set()
+unified_games = []
 
-    if steam:
+# ----------------------------------
+# First pass: IGDB → Steam matching
+# ----------------------------------
 
-        description = (
-            steam.get("detailed_description")
-            or steam.get("short_description", "")
+for igdb in igdb_games:
+
+    title = igdb["name"]
+
+    normalized_title = normalize_title(title)
+
+    best_match = None
+    best_score = 0
+
+    for steam in steam_games:
+
+        steam_title = normalize_title(
+            steam["name"]
         )
 
-    if not description:
-        description = igdb.get("summary", "")
+        score = fuzz.token_sort_ratio(
+            normalized_title,
+            steam_title
+        )
 
-    merged_games.append(
-        {
-            "igdb_id": igdb.get("id"),
+        if score > best_score:
+            best_score = score
+            best_match = steam
 
-            "steam_appid":
-                steam.get("steam_appid")
-                if steam
-                else None,
+    if (
+        best_match
+        and best_score >= HIGH_CONFIDENCE_THRESHOLD
+    ):
+
+        matched_steam_ids.add(
+            best_match["steam_appid"]
+        )
+
+        description = (
+            best_match.get(
+                "detailed_description"
+            )
+            or best_match.get(
+                "short_description"
+            )
+            or igdb.get("summary", "")
+        )
+
+        unified_games.append({
+
+            "source": "merged",
 
             "title": title,
 
@@ -154,22 +114,34 @@ for igdb in igdb_games:
 
             "genres":
                 extract_names(
-                    igdb.get("genres", [])
+                    igdb.get(
+                        "genres",
+                        []
+                    )
                 ),
 
             "themes":
                 extract_names(
-                    igdb.get("themes", [])
+                    igdb.get(
+                        "themes",
+                        []
+                    )
                 ),
 
             "keywords":
                 extract_names(
-                    igdb.get("keywords", [])
+                    igdb.get(
+                        "keywords",
+                        []
+                    )
                 ),
 
             "game_modes":
                 extract_names(
-                    igdb.get("game_modes", [])
+                    igdb.get(
+                        "game_modes",
+                        []
+                    )
                 ),
 
             "player_perspectives":
@@ -182,35 +154,160 @@ for igdb in igdb_games:
 
             "platforms":
                 extract_names(
-                    igdb.get("platforms", [])
+                    igdb.get(
+                        "platforms",
+                        []
+                    )
                 ),
 
             "steam_categories":
-                steam.get("categories", [])
-                if steam
-                else [],
+                best_match.get(
+                    "categories",
+                    []
+                ),
 
             "developers":
-                steam.get("developers", [])
-                if steam
-                else [],
+                best_match.get(
+                    "developers",
+                    []
+                ),
 
             "publishers":
-                steam.get("publishers", [])
-                if steam
-                else [],
+                best_match.get(
+                    "publishers",
+                    []
+                ),
 
-            "release_date":
-                steam.get("release_date")
-                if steam
-                else None,
-
-            "igdb_rating":
+            "rating":
                 igdb.get(
                     "aggregated_rating"
                 ),
-        }
+        })
+
+    else:
+
+        unified_games.append({
+
+            "source": "igdb",
+
+            "title": title,
+
+            "description":
+                igdb.get(
+                    "summary",
+                    ""
+                ),
+
+            "genres":
+                extract_names(
+                    igdb.get(
+                        "genres",
+                        []
+                    )
+                ),
+
+            "themes":
+                extract_names(
+                    igdb.get(
+                        "themes",
+                        []
+                    )
+                ),
+
+            "keywords":
+                extract_names(
+                    igdb.get(
+                        "keywords",
+                        []
+                    )
+                ),
+
+            "game_modes":
+                extract_names(
+                    igdb.get(
+                        "game_modes",
+                        []
+                    )
+                ),
+
+            "player_perspectives":
+                extract_names(
+                    igdb.get(
+                        "player_perspectives",
+                        []
+                    )
+                ),
+
+            "platforms":
+                extract_names(
+                    igdb.get(
+                        "platforms",
+                        []
+                    )
+                ),
+
+            "rating":
+                igdb.get(
+                    "aggregated_rating"
+                ),
+        })
+
+
+# ----------------------------------
+# Add Steam-only titles
+# ----------------------------------
+
+for steam in steam_games:
+
+    if (
+        steam["steam_appid"]
+        in matched_steam_ids
+    ):
+        continue
+
+    description = (
+        steam.get(
+            "detailed_description"
+        )
+        or steam.get(
+            "short_description"
+        )
+        or ""
     )
+
+    unified_games.append({
+
+        "source": "steam",
+
+        "title": steam["name"],
+
+        "description": description,
+
+        "genres":
+            steam.get(
+                "genres",
+                []
+            ),
+
+        "steam_categories":
+            steam.get(
+                "categories",
+                []
+            ),
+
+        "developers":
+            steam.get(
+                "developers",
+                []
+            ),
+
+        "publishers":
+            steam.get(
+                "publishers",
+                []
+            ),
+    })
+
 
 with open(
     OUTPUT_FILE,
@@ -219,21 +316,12 @@ with open(
 ) as f:
 
     json.dump(
-        merged_games,
+        unified_games,
         f,
         ensure_ascii=False,
         indent=2,
     )
 
 print(
-    f"Merged {len(merged_games):,} games"
-)
-
-print(
-    f"Steam matches: {matched:,}"
-)
-
-print(
-    f"Match rate: "
-    f"{matched/len(merged_games):.1%}"
+    f"Created {len(unified_games):,} records"
 )

@@ -87,6 +87,8 @@ def build_query(limit, offset):
         platforms.name,
         first_release_date,
         aggregated_rating,
+        external_games.category,
+        external_games.uid,
         similar_games;
 
     where summary != null;
