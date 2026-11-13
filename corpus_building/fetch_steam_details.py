@@ -7,7 +7,7 @@ INPUT_FILE = "../data/steam_apps.json"
 OUTPUT_FILE = "../data/steam_games.json"
 CHECKPOINT_FILE = "../data/steam_checkpoint.json"
 
-REQUEST_DELAY = 1.0
+REQUEST_DELAY = 1.5
 SAVE_EVERY = 25
 
 STEAM_DETAILS_URL = (
