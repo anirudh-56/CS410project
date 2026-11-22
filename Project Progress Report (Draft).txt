@@ -13,9 +13,11 @@ Jaibilin Jain: Backend & Frontend Application Connects the recommender to the fr
 (1) Progress made thus far
 Created scripts to pull game data from IGDB and Steam. Also created a script to merge records from both sources based on a similarity mathing on the name. After merging the sources, we have a script to build the corpus to be used by the recommender system. 
 
+Reviewed the planned BM25 and semantic search approaches and started outlining how the retrieval pipeline will work with the unified game corpus.
+
 (2) Remaining tasks
 Continue to incrementally add to the corpus. 
-Create the retreival and ranking pipeline. 
+Begin implementing the BM25 index and initial ranking functions over the coming week, followed by semantic search and hybrid ranking.
 Create the front end. 
 Additionally, it'd be nice to have this all work with an installation file to avoid any issues for software graders. 
 
