@@ -15,11 +15,15 @@ Created scripts to pull game data from IGDB and Steam. Also created a script to 
 
 Reviewed the planned BM25 and semantic search approaches and started outlining how the retrieval pipeline will work with the unified game corpus.
 
+Created mock UI designs using Figma and started working on developing a basic frontend with React. Planned features include pages for game search, individual game details, and reccomendation list. As well as components such as displaying game cover art, banners, trailers for aesthetics. Highlighting matching keywords, score bar displays, and save buttons for each reccomendation will also be included. As of now, a basic search page and basic game details page has been developed.
+
 (2) Remaining tasks
 Continue to incrementally add to the corpus. 
 Begin implementing the BM25 index and initial ranking functions over the coming week, followed by semantic search and hybrid ranking.
-Create the front end. 
+Implement the reccomendation list page alongside components and further refine existing pages. 
+Connect the frontend to the BM25 and semantic search system once developed, and ensure details are displayed correctly through testing.
 Additionally, it'd be nice to have this all work with an installation file to avoid any issues for software graders. 
 
 (3) Any challenges/issues being faced.  
 RAWG API is not available. Research online shows that this is a regular issue, so it's unwise to rely on it. Additionally, Steam cuts off API usage with a 429 response if it's used too much. As such, we are creating are incrementally adding to our corpus.
+Some game records lack trailer URLs, images, or screenshots which is needed to display media in the game details page. 
