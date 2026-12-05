@@ -116,6 +116,13 @@ for idx, game in enumerate(games):
 
         "doc_id": idx,
 
+        "igdb_id": game.get("igdb_id"),
+
+        "similar_game_ids": game.get(
+            "similar_game_ids",
+            [],
+        ),
+
         "source":
             game.get(
                 "source",
