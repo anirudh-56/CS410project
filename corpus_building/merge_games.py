@@ -1,6 +1,6 @@
 import json
 import re
-from rapidfuzz import fuzz
+from rapidfuzz import fuzz, process
 
 IGDB_FILE = "../data/igdb_games.json"
 STEAM_FILE = "../data/steam_games.json"
@@ -41,6 +41,8 @@ with open(STEAM_FILE, encoding="utf-8") as f:
 
 
 steam_lookup = {}
+steam_titles = []
+steam_by_normalized_title = {}
 
 for steam in steam_games:
 
@@ -49,9 +51,11 @@ for steam in steam_games:
     if not title:
         continue
 
-    steam_lookup[
-        normalize_title(title)
-    ] = steam
+    normalized_steam_title = normalize_title(title)
+
+    steam_lookup[normalized_steam_title] = steam
+    steam_titles.append(normalized_steam_title)
+    steam_by_normalized_title[normalized_steam_title] = steam
 
 
 matched_steam_ids = set()
@@ -67,23 +71,21 @@ for igdb in igdb_games:
 
     normalized_title = normalize_title(title)
 
-    best_match = None
-    best_score = 0
+    best_match = steam_lookup.get(normalized_title)
+    best_score = 100 if best_match else 0
 
-    for steam in steam_games:
+    if best_match is None:
 
-        steam_title = normalize_title(
-            steam["name"]
-        )
-
-        score = fuzz.token_sort_ratio(
+        match = process.extractOne(
             normalized_title,
-            steam_title
+            steam_titles,
+            scorer=fuzz.token_sort_ratio,
+            score_cutoff=HIGH_CONFIDENCE_THRESHOLD,
         )
 
-        if score > best_score:
-            best_score = score
-            best_match = steam
+        if match:
+            matched_title, best_score, _ = match
+            best_match = steam_by_normalized_title[matched_title]
 
     if (
         best_match
@@ -107,6 +109,13 @@ for igdb in igdb_games:
         unified_games.append({
 
             "source": "merged",
+
+            "igdb_id": igdb.get("id"),
+
+            "similar_game_ids": igdb.get(
+                "similar_games",
+                [],
+            ),
 
             "title": title,
 
@@ -189,6 +198,13 @@ for igdb in igdb_games:
         unified_games.append({
 
             "source": "igdb",
+
+            "igdb_id": igdb.get("id"),
+
+            "similar_game_ids": igdb.get(
+                "similar_games",
+                [],
+            ),
 
             "title": title,
 
@@ -278,6 +294,10 @@ for steam in steam_games:
     unified_games.append({
 
         "source": "steam",
+
+        "igdb_id": None,
+
+        "similar_game_ids": [],
 
         "title": steam["name"],
 

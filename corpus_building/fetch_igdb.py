@@ -163,6 +163,22 @@ def main():
         f"to {OUTPUT_FILE}"
     )
 
+    games_with_similar_titles = sum(
+        1
+        for game in all_games
+        if game.get("similar_games")
+    )
+
+    similar_game_links = sum(
+        len(game.get("similar_games", []))
+        for game in all_games
+    )
+
+    print(
+        f"Preserved {similar_game_links:,} similar-game links "
+        f"across {games_with_similar_titles:,} games"
+    )
+
 
 if __name__ == "__main__":
     main()
