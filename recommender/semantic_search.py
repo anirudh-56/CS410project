@@ -30,7 +30,7 @@ INDEX_PATH = INDEX_DIRECTORY / "semantic_index.faiss"
 MANIFEST_PATH = INDEX_DIRECTORY / "semantic_index_manifest.json"
 
 MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
-
+MODEL_DIR = PROJECT_ROOT / "data" / "models" / "all-MiniLM-L6-v2"
 
 def configure_torch_threads():
     """Configure CPU threads for stable local embedding inference."""
@@ -212,7 +212,7 @@ def main():
     configure_torch_threads()
 
     model = SentenceTransformer(
-        MODEL_NAME,
+        str(MODEL_DIR),
         device="cpu",
         local_files_only=True,
     )
