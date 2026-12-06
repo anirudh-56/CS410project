@@ -11,11 +11,14 @@ import json
 import math
 import os
 import re
-import subprocess
+#import subprocess
 import sys
-import tempfile
+#import tempfile
 from collections import Counter
 from pathlib import Path
+from recommender.semantic_engine import (
+    semantic_search,
+)
 
 import numpy as np
 
@@ -27,7 +30,7 @@ from recommender.metadata_scoring import (
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 CORPUS_PATH = PROJECT_ROOT / "data" / "corpus.json"
-SEMANTIC_WORKER_PATH = Path(__file__).resolve().parent / "semantic_worker.py"
+#SEMANTIC_WORKER_PATH = Path(__file__).resolve().parent / "semantic_worker.py"
 
 BM25_WEIGHT = 0.40
 SEMANTIC_WEIGHT = 0.40
@@ -139,38 +142,9 @@ def normalize_scores(scores):
 
 
 def get_semantic_scores(query, games):
-    """
-    Run semantic retrieval in a separate process and read results from
-    a temporary JSON file.
-    """
-    with tempfile.NamedTemporaryFile(
-        suffix=".json",
-        delete=False,
-    ) as temporary_file:
-        result_path = temporary_file.name
-
-    try:
-        completed_process = subprocess.run(
-            [
-                sys.executable,
-                str(SEMANTIC_WORKER_PATH),
-                query,
-                result_path,
-            ],
-            cwd=PROJECT_ROOT,
-        )
-
-        if completed_process.returncode != 0:
-            raise RuntimeError(
-                "Semantic worker failed with exit code "
-                f"{completed_process.returncode}."
-            )
-
-        with open(result_path, "r", encoding="utf-8") as file:
-            semantic_results = json.load(file)
-
-    finally:
-        Path(result_path).unlink(missing_ok=True)
+    semantic_results = semantic_search(
+        query
+    )
 
     scores = np.zeros(
         len(games),
@@ -183,9 +157,13 @@ def get_semantic_scores(query, games):
     }
 
     for result in semantic_results:
-        position = document_position[result["doc_id"]]
+        position = document_position[
+            result["doc_id"]
+        ]
 
-        scores[position] = result["semantic_score"]
+        scores[position] = result[
+            "semantic_score"
+        ]
 
     return scores
 

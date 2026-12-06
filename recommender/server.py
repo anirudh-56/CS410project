@@ -1,19 +1,27 @@
+from pathlib import Path
+import sys
+
 from fastapi import FastAPI, Query
-from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from recommender.backend import recommend
 
 app = FastAPI()
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-    ],
-    allow_methods=["*"],
-    allow_headers=["*"],
+if getattr(sys, "frozen", False):
+    BASE_DIR = Path(sys._MEIPASS)
+else:
+    BASE_DIR = Path(__file__).resolve().parent
+
+FRONTEND_DIR = BASE_DIR / "frontend"
+
+app.mount(
+    "/assets",
+    StaticFiles(directory=FRONTEND_DIR / "assets"),
+    name="assets",
 )
+
 
 @app.get("/api/recommend")
 def get_recommendations(
@@ -24,3 +32,13 @@ def get_recommendations(
         "query": q,
         "results": recommend(q, top_k),
     }
+
+
+@app.get("/")
+async def root():
+    return FileResponse(FRONTEND_DIR / "index.html")
+
+
+@app.get("/{path:path}")
+async def react_router(path: str):
+    return FileResponse(FRONTEND_DIR / "index.html")

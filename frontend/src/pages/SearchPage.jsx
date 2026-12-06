@@ -23,7 +23,7 @@ export default function SearchPage() {
 
       try {
         const response = await fetch(
-          `http://localhost:8000/api/recommend?q=${encodeURIComponent(query)}&top_k=10`
+          `/api/recommend?q=${encodeURIComponent(query)}&top_k=10`
         );
 
         if (!response.ok) {

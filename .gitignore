@@ -3,6 +3,12 @@
 .venv-*/
 __pycache__/
 *.py[cod]
+dist/
+build/
+*.zip
+*.exe
+venv/
+venv2/
 
 # Rebuildable semantic-search indexes
-data/indices/
+#data/indices/

@@ -1,0 +1,5 @@
+{
+  "model_name": "sentence-transformers/all-MiniLM-L6-v2",
+  "game_count": 25477,
+  "corpus_fingerprint": "7ad1579f255d102ea508ef0a7fe5cf1c15f30213f18855ad10badcc666e29134"
+}
