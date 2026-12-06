@@ -30,6 +30,7 @@ from sentence_transformers import SentenceTransformer
 
 from recommender.semantic_search import (
     MODEL_NAME,
+    MODEL_DIR,
     get_or_build_index,
     load_corpus,
 )
@@ -53,7 +54,7 @@ configure_torch_threads()
 GAMES = load_corpus()
 
 MODEL = SentenceTransformer(
-    MODEL_NAME,
+    str(MODEL_DIR),
     device="cpu",
     local_files_only=True,
 )
